@@ -431,6 +431,19 @@
       .catch(function () { return null; });
   }
 
+  /** 4호 포켓(책 공식 추세추종 모의) — 서울 서버가 매일 09:10 갱신 */
+  function fetchTrendPaper() {
+    return gh('/repos/' + OWNER + '/' + REPO + '/contents/data/trend_paper.json?ref=' + BRANCH + '&_t=' + Date.now())
+      .then(function (res) {
+        if (!res.ok) return null;
+        return res.json().then(function (json) {
+          var text = decodeBase64Utf8(json && json.content);
+          return text ? JSON.parse(text) : null;
+        });
+      })
+      .catch(function () { return null; });
+  }
+
   function fetchLive() {
     var token = getToken();
     if (!token || !LIVE_API_URL) return Promise.resolve({ ok: false, reason: 'disabled' });
@@ -519,6 +532,7 @@
   var state = {
     status: null,
     bithumb: null,
+    trend: null,
     statusNotFound: false,
     runs: [],
     vars: {},
@@ -594,6 +608,48 @@
     ]
   };
 
+  // 데모용 4호 포켓 (실제 계좌 정보가 아님)
+  var DEMO_TREND = {
+    updated_at: '2026-11-29 13:37 KST (예시)',
+    live: false,
+    is_paper: true,
+    strategy: '책 공식 추세추종 (150일선 + 20일 신고가 + 거래량 1.2배, -10% 추적손절)',
+    initial_capital: 10000000,
+    capital_krw: 10000000,
+    total_eval: 10064300,
+    cash_krw: 6500000,
+    invested_krw: 3564300,
+    cash_pct: 64.6,
+    profit_krw: 64300,
+    return_pct: 0.64,
+    fx_usdkrw: 1333.9,
+    as_of: { US: '2026-11-28', KR: '2026-11-28' },
+    pockets: [
+      { id: 'us', name: '미국 70%', market: 'US', capital_krw: 7000000, cash_krw: 5000000, eval_krw: 5087200, profit_krw: 87200, return_pct: 1.25, cash_pct: 98.3, positions_count: 1, max_pos: 4 },
+      { id: 'kr', name: '한국 30%', market: 'KR', capital_krw: 3000000, cash_krw: 1500000, eval_krw: 2977100, profit_krw: -22900, return_pct: -0.76, cash_pct: 50.4, positions_count: 1, max_pos: 2 }
+    ],
+    positions: [
+      { pocket: 'us', market: 'US', code: 'VRSN', name: 'VRSN', qty: 4, entry_date: '2026-11-30', entry_px: 320.2, entry_px_krw: 427000, price: 336.5, price_krw: 448800, eval_krw: 1795200, cost_krw: 1710800, profit_krw: 84400, profit_pct: 4.93, trail_stop_px: 302.9, trail_stop_krw: 404000, peak_px: 336.5, fx: 1333.9 },
+      { pocket: 'kr', market: 'KR', code: '008930.KS', name: '한미사이언스', qty: 25, entry_date: '2026-11-30', entry_px: 58200, entry_px_krw: 58200, price: 57900, price_krw: 57900, eval_krw: 1447500, cost_krw: 1456200, profit_krw: -8700, profit_pct: -0.6, trail_stop_px: 52380, trail_stop_krw: 52380, peak_px: 58200, fx: 1 }
+    ],
+    pending: [],
+    signals: {
+      US: { as_of: '2026-11-28', checked: 503, passed: [{ code: 'VRSN', name: 'VRSN', rs60: 0.1072, close: 320.2, sma150: 287.82, vol_ratio: 1.36 }], passed_count: 1 },
+      KR: { as_of: '2026-11-28', checked: 100, passed: [{ code: '008930.KS', name: '한미사이언스', rs60: 0.2991, close: 58200, sma150: 41607.3, vol_ratio: 1.33 }], passed_count: 1 }
+    },
+    universe: { US: 503, KR: 100 },
+    trades: [
+      { market: 'KR', code: '005930.KS', name: '삼성전자', qty: 8, entry_date: '2026-11-17', entry_px: 168000, exit_date: '2026-11-24', exit_px: 163500, entry_px_krw: 168000, exit_px_krw: 163500, pnl_krw: -38400, return_pct: -2.86, reason: '150일선 이탈' }
+    ],
+    trade_count: 1,
+    log: [
+      { at: '2026-11-28 09:10', kind: 'buy', text: '[매수 예약] VRSN(VRSN) · 1,750,000원 · RS +10.7% · 신호 2026-11-27 종가 → 다음 장 시가' },
+      { at: '2026-11-28 09:10', kind: 'sell', text: '[매도 체결] 삼성전자(005930.KS) 8주 → -38,400원 (-2.86%) · 150일선 이탈' }
+    ],
+    last_run: '2026-11-29 13:37:16 KST',
+    next_run: '평일 09:10 KST'
+  };
+
   var DEMO_RUNS = [
     { id: 1, status: 'completed', conclusion: 'success', event: 'workflow_dispatch', created_at: '2026-11-25T04:01:30Z' },
     { id: 2, status: 'completed', conclusion: 'success', event: 'schedule', created_at: '2026-11-25T01:31:49Z' },
@@ -634,6 +690,7 @@
       r.html_url = ACTIONS_URL;  // 데모에서는 링크도 실제 저장소로
       return r;
     });
+    state.trend = JSON.parse(JSON.stringify(DEMO_TREND));
     state.vars = { KIS_MODE: 'vps', KIS_DRY_RUN: 'false', KIS_KILL_SWITCH: 'false' };
     state.varsReadable = true;
     state.cachedAt = null;
@@ -647,6 +704,7 @@
     renderScoreboard();
     renderSummary();
     renderPockets();
+    renderTrend();
     renderBithumb();
     renderPaper();
     renderHoldings();
@@ -1025,6 +1083,21 @@
       blocks.push(scoreMissingHtml('🪙 내 빗썸 실제 계좌', '빗썸 정보를 불러오지 못했습니다 (서울 서버 연결 필요)'));
     }
 
+    if (state.trend) {
+      var ts = summarizeTrend(state.trend);
+      blocks.push(scoreBlockHtml({
+        cls: 'score-trend',
+        name: '🚀 4호 포켓 · 추세추종',
+        tag: '모의 (가상 1,000만 원)',
+        tagCls: 'pill-info',
+        total: ts.total,
+        profit: ts.profit,
+        pct: ts.pct,
+        baseLabel: '가상 원금 ' + fmtWon(ts.base) + ' 대비',
+        line: ts.line
+      }));
+    }
+
     list.innerHTML = blocks.join('');
     var note = $('score-note');
     if (note) {
@@ -1151,6 +1224,158 @@
         '</div>' +
       '</div>';
     }).join('');
+  }
+
+  // ── 3-2) 4호 포켓 · 책 공식 추세추종 (모의) ────────────────────────
+  function marketName(market) { return market === 'US' ? '미국' : '한국'; }
+
+  /** 4호 포켓 요약값 */
+  function summarizeTrend(t) {
+    var x = t || {};
+    var base = toNumber(x.initial_capital) || 10000000;
+    var total = toNumber(x.total_eval);
+    var profit = (x.profit_krw != null && x.profit_krw !== '') ? toNumber(x.profit_krw) : (total - base);
+    var pct = (x.return_pct != null && x.return_pct !== '') ? toNumber(x.return_pct) : (base > 0 ? (profit / base) * 100 : 0);
+    var cash = toNumber(x.cash_krw);
+    var cashPct = (x.cash_pct != null && x.cash_pct !== '') ? toNumber(x.cash_pct) : (total > 0 ? (cash / total) * 100 : 100);
+    var pos = Array.isArray(x.positions) ? x.positions : [];
+    var pend = Array.isArray(x.pending) ? x.pending : [];
+    var line = pos.length
+      ? pos.length + '종목 보유 중 · 쓸 수 있는 현금 ' + fmtWon(cash) + ' (' + fmtPct(cashPct) + ')'
+      : '아직 산 종목 없음 · 전액 현금 ' + fmtWon(cash);
+    if (pend.length) line += ' · 다음 장 예약 ' + pend.length + '건';
+    return { base: base, total: total, profit: profit, pct: pct, cash: cash, cashPct: cashPct, positions: pos, pending: pend, line: line };
+  }
+
+  /** 보유 종목 한 줄: 진입가·현재가·추적 손절가·수익률 */
+  function trendPositionHtml(p) {
+    var x = p || {};
+    var tone = toneOf(x.profit_krw);
+    var native = (x.market === 'US')
+      ? '<span class="trend-native">($' + escapeHtml(String(toNumber(x.price).toFixed(2))) + ')</span>'
+      : '';
+    return '<div class="trend-pos">' +
+      '<div class="trend-pos-top">' +
+        '<div class="trend-pos-name">' + escapeHtml(x.name || x.code) +
+          '<span class="trend-mkt">' + escapeHtml(marketName(x.market)) + '</span>' +
+        '</div>' +
+        '<div class="trend-pos-pnl ' + tone + '">' +
+          '<span class="trend-pos-pct">' + escapeHtml(toneArrow(x.profit_krw) + fmtSignedPct(x.profit_pct, 2)) + '</span>' +
+          '<span class="trend-pos-won">' + escapeHtml(fmtSignedWon(x.profit_krw)) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="trend-pos-grid">' +
+        '<div><span>진입가</span><b>' + escapeHtml(fmtWon(x.entry_px_krw)) + '</b></div>' +
+        '<div><span>현재가</span><b>' + escapeHtml(fmtWon(x.price_krw)) + native + '</b></div>' +
+        '<div><span>추적 손절가</span><b class="trend-stop">' + escapeHtml(fmtWon(x.trail_stop_krw)) + '</b></div>' +
+      '</div>' +
+      '<div class="trend-pos-foot">' + escapeHtml(toNumber(x.qty).toLocaleString('ko-KR')) + '주 · 진입 ' +
+        escapeHtml(shortDate(x.entry_date)) + ' · 평가 ' + escapeHtml(fmtWon(x.eval_krw)) +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderTrend() {
+    var card = $('card-trend');
+    if (!card) return;
+    var t = state.trend;
+    if (!t) { card.hidden = true; return; }
+    card.hidden = false;
+    var s = summarizeTrend(t);
+    var tone = toneOf(s.profit);
+
+    setText('trend-updated', (t.updated_at ? String(t.updated_at) : '-') + (t.live ? ' · 실시간' : ''));
+    setText('trend-total', fmtWon(s.total));
+    var pnl = $('trend-pnl');
+    if (pnl) {
+      pnl.className = 'trend-pnl ' + tone;
+      pnl.innerHTML = escapeHtml(toneArrow(s.profit) + fmtSignedWon(s.profit)) +
+        ' <b>(' + escapeHtml(fmtSignedPct(s.pct, 2)) + ')</b>' +
+        '<span class="pnl-base">가상 원금 ' + escapeHtml(fmtWon(s.base)) + ' 대비</span>';
+    }
+    setText('trend-cashpct', fmtPct(s.cashPct));
+    setText('trend-cash', fmtWon(s.cash));
+    setText('trend-held', s.positions.length + '종목');
+
+    // 미국 70 · 한국 30 두 주머니
+    var pockets = Array.isArray(t.pockets) ? t.pockets : [];
+    var pocketBox = $('trend-pockets');
+    if (pocketBox) {
+      pocketBox.innerHTML = pockets.map(function (p) {
+        var pt = toneOf(p.profit_krw);
+        return '<div class="trend-pocket">' +
+          '<div class="tp-name">' + escapeHtml(p.name) + '<span class="tp-cap">원금 ' + escapeHtml(fmtWonShort(p.capital_krw)) + '</span></div>' +
+          '<div class="tp-eval">' + escapeHtml(fmtWon(p.eval_krw)) + '</div>' +
+          '<div class="tp-ret ' + pt + '">' + escapeHtml(toneArrow(p.profit_krw) + fmtSignedPct(p.return_pct, 2)) +
+            ' <span class="tp-hold">' + escapeHtml((p.positions_count || 0) + '/' + (p.max_pos || 0) + '종목') + '</span></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    // 보유 종목
+    var list = $('trend-pos-list');
+    if (list) {
+      list.innerHTML = s.positions.map(trendPositionHtml).join('');
+    }
+    show($('trend-pos-empty'), s.positions.length === 0);
+
+    // 예약 주문
+    var pendBox = $('trend-pending');
+    if (pendBox) {
+      if (s.pending.length) {
+        pendBox.innerHTML = s.pending.map(function (o) {
+          var buy = o.side !== 'sell';
+          return '<div class="trend-pending-row">' +
+            '<span class="pill ' + (buy ? 'pill-info' : 'pill-warn') + '">' + (buy ? '살 예정' : '팔 예정') + '</span>' +
+            '<b>' + escapeHtml(o.name || o.code) + '</b>' +
+            '<span class="tp-when">' + escapeHtml(shortDate(o.fill_session)) + ' 시가</span>' +
+            '<span class="tp-amt">' + (o.amount_krw ? escapeHtml(fmtWon(o.amount_krw)) : '') + '</span>' +
+          '</div>';
+        }).join('');
+        show($('trend-pending-box'), true);
+      } else {
+        pendBox.innerHTML = '';
+        show($('trend-pending-box'), false);
+      }
+    }
+
+    // 최근 신호·매매 로그 (최근 4건은 펼치지 않고 바로 보여 준다)
+    var logs = Array.isArray(t.log) ? t.log : [];
+    var logBox = $('trend-log');
+    if (logBox) {
+      logBox.innerHTML = logs.slice(0, 4).map(function (l) {
+        return '<div class="trend-log-row ' + escapeHtml(l.kind || 'info') + '">' +
+          '<span class="tl-time">' + escapeHtml(String(l.at || '').slice(5)) + '</span>' +
+          '<span class="tl-text">' + escapeHtml(l.text) + '</span>' +
+        '</div>';
+      }).join('') || '<p class="empty">아직 기록이 없습니다.</p>';
+    }
+    var moreBox = $('trend-log-more');
+    if (moreBox) {
+      moreBox.innerHTML = logs.slice(4, 14).map(function (l) {
+        return '<div class="trend-log-row ' + escapeHtml(l.kind || 'info') + '">' +
+          '<span class="tl-time">' + escapeHtml(String(l.at || '').slice(5)) + '</span>' +
+          '<span class="tl-text">' + escapeHtml(l.text) + '</span>' +
+        '</div>';
+      }).join('');
+      show($('trend-log-box'), logs.length > 4);
+    }
+
+    // 신호 요약(오늘 무엇이 걸렸나)
+    var sig = t.signals || {};
+    var sigText = ['US', 'KR'].map(function (m) {
+      var g = sig[m] || {};
+      var n = (g.passed_count != null) ? g.passed_count : ((g.passed || []).length);
+      return marketName(m) + ' ' + (g.as_of ? shortDate(g.as_of) : '-') + ' 종가 ' + n + '개 통과 / ' + toNumber(g.checked).toLocaleString('ko-KR') + '개 검사';
+    }).join(' · ');
+    setText('trend-signals', sigText);
+
+    var uni = t.universe || {};
+    setText('trend-rules', '종목 풀: 미국 ' + toNumber(uni.US).toLocaleString('ko-KR') + '종목(S&P500) + 한국 ' +
+      toNumber(uni.KR).toLocaleString('ko-KR') + '종목(KOSPI 시총상위)' +
+      ' · 미국 700만 원(최대 4종목) : 한국 300만 원(최대 2종목)' +
+      ' · 매일 평일 09:10 KST 자동 점검 · 실제 주문 없음(모의)' +
+      (t.fx_usdkrw ? ' · 환율 ' + toNumber(t.fx_usdkrw).toLocaleString('ko-KR') + '원/$' : ''));
   }
 
   // ── 4) 내 빗썸 실제 계좌 ───────────────────────────────────────────────
@@ -1497,6 +1722,7 @@
     renderScoreboard();
     renderSummary();
     renderPockets();
+    renderTrend();
     renderBithumb();
     renderPaper();
     renderHoldings();
@@ -1527,7 +1753,8 @@
       fetchStatus().catch(function (err) { return { error: err }; }),
       fetchRuns().catch(function () { return []; }),
       fetchVariables().catch(function () { return { vars: {}, readable: false }; }),
-      fetchBithumb()
+      fetchBithumb(),
+      fetchTrendPaper()
     ]).then(function (results) {
       var liveRes = results[0] || { ok: false, reason: 'disabled' };
       var liveData = liveRes.ok ? liveRes.data : null;
@@ -1539,6 +1766,7 @@
       state.liveIssue = buildLiveIssue(liveRes, liveData,
         (statusResult && statusResult.status) ? statusResult.status.updated_at : null);
       state.bithumb = (liveData && liveData.bithumb) ? liveData.bithumb : (results[4] || state.bithumb);
+      state.trend = (liveData && liveData.trend_paper) ? liveData.trend_paper : (results[5] || state.trend);
 
       state.runs = runs;
       if (varResult && varResult.readable !== undefined) {
@@ -1551,6 +1779,7 @@
         if (cached && cached.status) {
           state.status = cached.status;
           state.bithumb = cached.bithumb || state.bithumb;
+          state.trend = cached.trend || state.trend;
           state.cachedAt = cached.at || null;
           renderAll();
         } else {
@@ -1573,7 +1802,7 @@
       state.cachedAt = null;
       if (statusResult && statusResult.status) {
         state.status = statusResult.status;
-        writeCache({ status: state.status, bithumb: state.bithumb, runs: state.runs, vars: state.vars, varsReadable: state.varsReadable, at: Date.now() });
+        writeCache({ status: state.status, bithumb: state.bithumb, trend: state.trend, runs: state.runs, vars: state.vars, varsReadable: state.varsReadable, at: Date.now() });
         var hintOk = $('connect-hint');
         if (hintOk) { hintOk.className = 'hint'; hintOk.textContent = '연결됨 · 토큰 ' + maskToken(getToken()) + ' 로 읽고 있습니다.'; }
         renderAll();
@@ -1755,6 +1984,7 @@
       state.vars = cached.vars || {};
       state.varsReadable = !!cached.varsReadable;
       state.cachedAt = cached.at || null;
+      state.trend = cached.trend || null;
       renderAll();
     }
     refresh();
@@ -1777,6 +2007,9 @@
     summarizeEtf: summarizeEtf,
     summarizePaper: summarizePaper,
     summarizeBithumb: summarizeBithumb,
+    summarizeTrend: summarizeTrend,
+    trendPositionHtml: trendPositionHtml,
+    marketName: marketName,
     pocketLabel: pocketLabel,
     pocketSummary: pocketSummary,
     glossReason: glossReason,

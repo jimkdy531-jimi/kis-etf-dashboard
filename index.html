@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>한투 ETF 자동매매 · 전체 성적표</title>
-<meta name="description" content="한투 ETF 모의투자·코인 모의투자·빗썸 실제 계좌를 한 화면에서 한눈에: 총 평가금액, 손익, 보유 종목, 3포켓 성적.">
+<meta name="description" content="한투 ETF 모의투자·코인 모의투자·4호 포켓 추세추종·빗썸 실제 계좌를 한 화면에서 한눈에: 총 평가금액, 손익, 보유 종목, 포켓 성적.">
 <meta name="theme-color" content="#1a56db">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body class="is-locked">
 
@@ -117,6 +117,55 @@
     </h2>
     <p class="hint">모의계좌 하나를 300만 원씩 셋으로 나눠 서로 다른 전략을 동시에 돌린 기록입니다.</p>
     <div id="pockets-list" class="pocket-list"></div>
+  </section>
+
+  <!-- ───────────────── 3-2. 4호 포켓 · 책 공식 추세추종 (모의) ───────────────── -->
+  <section id="card-trend" class="card data-card trend-card" hidden>
+    <div class="card-head">
+      <h2 class="card-title">🚀 4호 포켓 · 책 공식 추세추종
+        <span class="title-sub">가상 1,000만 원 · 모의</span>
+      </h2>
+      <span id="trend-updated" class="stamp">-</span>
+    </div>
+    <div class="trend-total">
+      <div class="trend-total-label">총 평가금액</div>
+      <div id="trend-total" class="trend-total-value">-</div>
+      <div id="trend-pnl" class="trend-pnl flat">-</div>
+    </div>
+    <div class="trend-strip">
+      <div class="trend-cell"><span>현금 비중</span><b id="trend-cashpct">-</b></div>
+      <div class="trend-cell"><span>현금</span><b id="trend-cash">-</b></div>
+      <div class="trend-cell"><span>보유</span><b id="trend-held">-</b></div>
+    </div>
+    <div id="trend-pockets" class="trend-pockets"></div>
+
+    <h3 class="fold-title">📦 들고 있는 종목</h3>
+    <div id="trend-pos-list" class="trend-pos-list"></div>
+    <p id="trend-pos-empty" class="empty" hidden>아직 산 종목이 없습니다. 조건을 통과한 종목이 없어 전액 현금으로 대기 중입니다.</p>
+
+    <div id="trend-pending-box" class="trend-pending-box" hidden>
+      <h3 class="fold-title">⏰ 다음 장에 살 종목 (시가 체결 예약)</h3>
+      <div id="trend-pending" class="trend-pending-list"></div>
+    </div>
+
+    <h3 class="fold-title">📝 최근 신호·매매 로그</h3>
+    <div id="trend-log" class="trend-log"></div>
+    <details id="trend-log-box" class="fold" hidden>
+      <summary>로그 더 보기</summary>
+      <div id="trend-log-more" class="trend-log"></div>
+    </details>
+    <p id="trend-signals" class="chart-note">-</p>
+
+    <details class="fold">
+      <summary>📌 이 포켓의 규칙 <span class="fold-hint">살 때·팔 때·비용</span></summary>
+      <div class="fold-body">
+        <p class="trend-rule"><b>살 때</b> 종가가 150일선 위 + 150일선이 20거래일 전보다 높음 + 20일 신고가 + 거래량이 20일 평균의 1.2배 이상 → 상대강도(60일) 높은 순서로 미국 최대 4종목·한국 최대 2종목</p>
+        <p class="trend-rule"><b>팔 때</b> 산 뒤 고점 대비 -10%(추적 손절) 또는 150일선 아래로 내려가면 → 다음 장 시가에 전량 매도</p>
+        <p class="trend-rule"><b>체결</b> 신호는 확정된 종가로 계산하고 다음 거래일 시가에 체결 · 비용은 한국 왕복 0.25%·미국 왕복 0.10% 반영</p>
+        <p id="trend-rules" class="chart-note">-</p>
+      </div>
+    </details>
+    <p class="hint">실제 돈이 아닙니다. 서울 서버가 평일 09:10에만 규칙대로 기록하며, 한투 3포켓·빗썸과 완전히 분리된 장부입니다.</p>
   </section>
 
   <!-- ───────────────── 4. 내 빗썸 실제 계좌 ───────────────── -->
@@ -244,6 +293,6 @@
 <div id="toast" class="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-<script src="app.js?v=11" defer></script>
+<script src="app.js?v=12" defer></script>
 </body>
 </html>

@@ -649,3 +649,103 @@ a { color: var(--primary); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* =========================================================================
+   4호 포켓 · 책 공식 추세추종 (모의)
+   · 노안 배려: 총평가·손익은 가장 크게, 나머지는 2~3칸 격자로
+   ========================================================================= */
+.score.score-trend { border-left-color: #0b7a43; }
+.trend-card { border-top: 4px solid #0b7a43; }
+.trend-total { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 4px; }
+.trend-total-label { font-size: 15px; font-weight: 700; color: var(--muted); }
+.trend-total-value {
+  font-size: 40px; font-weight: 900; letter-spacing: -1px;
+  font-variant-numeric: tabular-nums; line-height: 1.15;
+}
+.trend-pnl { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.trend-pnl b { font-size: 22px; }
+.trend-pnl.pos { color: var(--up); }
+.trend-pnl.neg { color: var(--down); }
+.trend-pnl.flat { color: var(--flat); }
+.trend-pnl .pnl-base { display: block; font-size: 14px; font-weight: 600; color: var(--muted); }
+.trend-strip {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin: 12px 0 4px;
+}
+.trend-cell {
+  border: 1px solid var(--line); border-radius: 12px; background: #f7faff;
+  padding: 8px 10px; display: flex; flex-direction: column; gap: 2px;
+}
+.trend-cell span { font-size: 13px; font-weight: 700; color: var(--muted); }
+.trend-cell b { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+.trend-pockets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 4px; }
+.trend-pocket {
+  border: 1px solid #dbe4f0; border-radius: 14px; background: #f9fafd; padding: 10px 12px;
+}
+.tp-name { font-size: 16px; font-weight: 900; }
+.tp-cap { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+.tp-eval { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.tp-ret { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.tp-ret.pos { color: var(--up); }
+.tp-ret.neg { color: var(--down); }
+.tp-ret.flat { color: var(--flat); }
+.tp-hold { font-size: 12px; font-weight: 700; color: var(--muted); }
+
+.trend-pos-list { display: grid; gap: 10px; margin-top: 8px; }
+.trend-pos { border: 1px solid #dbe4f0; border-radius: 14px; background: #fbfcff; padding: 12px 14px; }
+.trend-pos-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.trend-pos-name { font-size: 20px; font-weight: 900; letter-spacing: -0.3px; }
+.trend-mkt {
+  display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary-dark);
+  font-size: 12px; font-weight: 800; vertical-align: middle;
+}
+.trend-pos-pnl { text-align: right; font-variant-numeric: tabular-nums; }
+.trend-pos-pct { display: block; font-size: 22px; font-weight: 900; }
+.trend-pos-won { display: block; font-size: 14px; font-weight: 700; }
+.trend-pos-pnl.pos { color: var(--up); }
+.trend-pos-pnl.neg { color: var(--down); }
+.trend-pos-pnl.flat { color: var(--flat); }
+.trend-pos-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+}
+.trend-pos-grid > div {
+  border: 1px solid var(--line); border-radius: 10px; background: #f5f8fe; padding: 6px 8px;
+  display: flex; flex-direction: column; gap: 1px;
+}
+.trend-pos-grid span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.trend-pos-grid b { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.trend-pos-grid b.trend-stop { color: var(--warn); }
+.trend-native { font-size: 12px; font-weight: 600; color: var(--muted); }
+.trend-pos-foot { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+
+.trend-pending-box { margin-top: 12px; }
+.trend-pending-list { display: grid; gap: 8px; margin-top: 6px; }
+.trend-pending-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  border: 1px dashed #c9d7ee; border-radius: 12px; background: #f6f9ff; padding: 8px 10px;
+  font-size: 16px;
+}
+.trend-pending-row b { font-weight: 900; }
+.trend-pending-row .tp-when { font-size: 14px; font-weight: 700; color: var(--primary-dark); }
+.trend-pending-row .tp-amt { margin-left: auto; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+.trend-log { display: grid; gap: 6px; margin-top: 6px; }
+.trend-log-row {
+  display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: start;
+  border-left: 4px solid var(--line); background: #f8fafd; border-radius: 8px; padding: 6px 10px;
+}
+.trend-log-row.buy { border-left-color: #d21f2b; }
+.trend-log-row.sell { border-left-color: #1b57c8; }
+.trend-log-row.signal { border-left-color: #7c3aed; }
+.tl-time { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tl-text { font-size: 15px; font-weight: 600; line-height: 1.45; }
+.trend-rule { font-size: 15px; line-height: 1.6; margin: 6px 0; }
+.trend-rule b { color: var(--primary-dark); }
+
+@media (max-width: 380px) {
+  .trend-total-value { font-size: 34px; }
+  .trend-pos-grid { grid-template-columns: 1fr 1fr; }
+  .trend-pockets { grid-template-columns: 1fr; }
+}
