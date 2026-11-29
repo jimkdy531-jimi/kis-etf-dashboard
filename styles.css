@@ -717,7 +717,7 @@ a { color: var(--primary); }
 .trend-pos-grid span { font-size: 12px; font-weight: 700; color: var(--muted); }
 .trend-pos-grid b { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .trend-pos-grid b.trend-stop { color: var(--warn); }
-.trend-native { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 5px; }
+.trend-native { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 1px; }
 .trend-pos-foot { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
 
 .trend-pending-box { margin-top: 12px; }
@@ -744,8 +744,22 @@ a { color: var(--primary); }
 .trend-rule { font-size: 15px; line-height: 1.6; margin: 6px 0; }
 .trend-rule b { color: var(--primary-dark); }
 
+@media (max-width: 430px) {
+  .trend-total-value { font-size: 36px; }
+  .trend-pos-grid { gap: 6px; }
+  .trend-pos-grid > div { padding: 5px 6px; }
+  .trend-pos-grid span { font-size: 11px; }
+  .trend-pos-grid b { font-size: 15px; }
+  .trend-pos-name { font-size: 18px; }
+  .trend-pos-pct { font-size: 19px; }
+  .trend-strip { gap: 6px; }
+  .trend-cell { padding: 6px 8px; }
+  .trend-cell b { font-size: 16px; }
+  .trend-strip span { font-size: 12px; }
+  .trend-pockets { gap: 8px; }
+  .tp-eval { font-size: 17px; }
+}
 @media (max-width: 380px) {
-  .trend-total-value { font-size: 34px; }
-  .trend-pos-grid { grid-template-columns: 1fr 1fr; }
+  .trend-total-value { font-size: 32px; }
   .trend-pockets { grid-template-columns: 1fr; }
 }
