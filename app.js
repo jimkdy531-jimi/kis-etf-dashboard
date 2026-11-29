@@ -1067,6 +1067,21 @@
       blocks.push(scoreMissingHtml('🤖 코인 모의투자', '아직 코인 모의투자 기록을 받지 못했습니다'));
     }
 
+    if (state.trend) {
+      var ts = summarizeTrend(state.trend);
+      blocks.push(scoreBlockHtml({
+        cls: 'score-trend',
+        name: '🚀 4호 포켓 · 추세추종',
+        tag: '모의 (가상 1,000만 원)',
+        tagCls: 'pill-info',
+        total: ts.total,
+        profit: ts.profit,
+        pct: ts.pct,
+        baseLabel: '가상 원금 ' + fmtWon(ts.base) + ' 대비',
+        line: ts.line
+      }));
+    }
+
     var b = state.bithumb;
     if (b && Array.isArray(b.coins)) {
       var bb = summarizeBithumb(b);
@@ -1083,21 +1098,6 @@
       }));
     } else if (s) {
       blocks.push(scoreMissingHtml('🪙 내 빗썸 실제 계좌', '빗썸 정보를 불러오지 못했습니다 (서울 서버 연결 필요)'));
-    }
-
-    if (state.trend) {
-      var ts = summarizeTrend(state.trend);
-      blocks.push(scoreBlockHtml({
-        cls: 'score-trend',
-        name: '🚀 4호 포켓 · 추세추종',
-        tag: '모의 (가상 1,000만 원)',
-        tagCls: 'pill-info',
-        total: ts.total,
-        profit: ts.profit,
-        pct: ts.pct,
-        baseLabel: '가상 원금 ' + fmtWon(ts.base) + ' 대비',
-        line: ts.line
-      }));
     }
 
     list.innerHTML = blocks.join('');
