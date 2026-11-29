@@ -632,7 +632,9 @@
       { pocket: 'us', market: 'US', code: 'VRSN', name: 'VRSN', qty: 4, entry_date: '2026-11-30', entry_px: 320.2, entry_px_krw: 427000, price: 336.5, price_krw: 448800, eval_krw: 1795200, cost_krw: 1710800, profit_krw: 84400, profit_pct: 4.93, trail_stop_px: 302.9, trail_stop_krw: 404000, peak_px: 336.5, fx: 1333.9 },
       { pocket: 'kr', market: 'KR', code: '008930.KS', name: '한미사이언스', qty: 25, entry_date: '2026-11-30', entry_px: 58200, entry_px_krw: 58200, price: 57900, price_krw: 57900, eval_krw: 1447500, cost_krw: 1456200, profit_krw: -8700, profit_pct: -0.6, trail_stop_px: 52380, trail_stop_krw: 52380, peak_px: 58200, fx: 1 }
     ],
-    pending: [],
+    pending: [
+      { market: 'KR', code: '005930.KS', name: '삼성전자', side: 'buy', signal_date: '2026-11-28', fill_session: '2026-12-01', amount_krw: 1500000, qty: null, reason: '150일선 위·20일 신고가·거래량 1.4배·RS +12.1%' }
+    ],
     signals: {
       US: { as_of: '2026-11-28', checked: 503, passed: [{ code: 'VRSN', name: 'VRSN', rs60: 0.1072, close: 320.2, sma150: 287.82, vol_ratio: 1.36 }], passed_count: 1 },
       KR: { as_of: '2026-11-28', checked: 100, passed: [{ code: '008930.KS', name: '한미사이언스', rs60: 0.2991, close: 58200, sma150: 41607.3, vol_ratio: 1.33 }], passed_count: 1 }

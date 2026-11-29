@@ -717,7 +717,7 @@ a { color: var(--primary); }
 .trend-pos-grid span { font-size: 12px; font-weight: 700; color: var(--muted); }
 .trend-pos-grid b { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; }
 .trend-pos-grid b.trend-stop { color: var(--warn); }
-.trend-native { font-size: 12px; font-weight: 600; color: var(--muted); }
+.trend-native { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 5px; }
 .trend-pos-foot { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
 
 .trend-pending-box { margin-top: 12px; }
