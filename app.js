@@ -255,6 +255,29 @@
     return { total: total, base: base, profit: profit, pct: pct, held: held, line: line };
   }
 
+  /** 5호 포켓(코인 50:50 밴드, 병렬 모의) */
+  function summarizeBand(band) {
+    var b = band || {};
+    var base = toNumber(b.initial_capital) || 10000000;
+    var total = toNumber(b.total_eval);
+    var profit = total - base;
+    var pct = base > 0 ? (profit / base) * 100 : 0;
+    var coinPct = (b.coin_pct != null && b.coin_pct !== '') ? toNumber(b.coin_pct) : 0;
+    var target = toNumber(b.target_coin_pct) || 50;
+    var width = toNumber(b.band_pct) || 5;
+    var low = target - width;
+    var high = target + width;
+    var inBand = (b.in_band === true) || (coinPct > low && coinPct < high);
+    var held = Array.isArray(b.held_coins) ? b.held_coins : [];
+    var rebal = toNumber(b.rebalance_count);
+    var line = '코인 ' + fmtPct(coinPct, 1) + ' : 현금 ' + fmtPct(100 - coinPct, 1) + ' · ' +
+      (inBand ? '밴드(' + low + '~' + high + '%) 안' : '밴드 이탈 → 50:50 조정') +
+      (held.length ? ' · ' + held.join('·') : ' · 현금 대기') +
+      ' · 리밸런싱 ' + rebal + '회';
+    return { base: base, total: total, profit: profit, pct: pct, coinPct: coinPct,
+             target: target, low: low, high: high, inBand: inBand, held: held, rebal: rebal, line: line };
+  }
+
   /** 내 빗썸 실제 계좌: 코인은 매입가(산 값) 대비 손익으로 계산한다 — 입금 원금은 알 수 없다 */
   function summarizeBithumb(bithumb) {
     var b = bithumb || {};
@@ -640,6 +663,17 @@
       KR: { as_of: '2026-11-28', checked: 100, passed: [{ code: '008930.KS', name: '한미사이언스', rs60: 0.2991, close: 58200, sma150: 41607.3, vol_ratio: 1.33 }], passed_count: 1 }
     },
     universe: { US: 503, KR: 100 },
+    heat: {
+      total_pct: 4.25,
+      by_market: {
+        US: { current_pct: 1.9, cap_pct: 8.5, slots: 1, max_slots: 5, slot_weight_pct: 17, slot_risk_pct: 1.7 },
+        KR: { current_pct: 2.35, cap_pct: 7.0, slots: 1, max_slots: 4, slot_weight_pct: 17.5, slot_risk_pct: 1.75 }
+      }
+    },
+    index_filter: {
+      US: { symbol: 'SPY', as_of: '2026-11-28', close: 682.1, sma200: 640.5, risk_on: true, checked: true },
+      KR: { symbol: '069500.KS', as_of: '2026-11-28', close: 28400, sma200: 29250, risk_on: false, checked: true }
+    },
     trades: [
       { market: 'KR', code: '005930.KS', name: '삼성전자', qty: 8, entry_date: '2026-11-17', entry_px: 168000, exit_date: '2026-11-24', exit_px: 163500, entry_px_krw: 168000, exit_px_krw: 163500, pnl_krw: -38400, return_pct: -2.86, reason: '150일선 이탈' }
     ],
@@ -686,6 +720,22 @@
         cash: 10000000,
         return_pct: 0,
         held_coins: []
+      },
+      crypto_band: {
+        updated_at: '2026-12-01 09:06 KST (예시)',
+        strategy: '코인 50:50 밴드 (BTC·ETH·XRP·SOL 동일가중 · 전체 코인 비중 45~55% 이탈 시만 리밸런싱)',
+        initial_capital: 10000000,
+        total_eval: 10015000,
+        cash: 5006000,
+        coin_value: 5009000,
+        coin_pct: 50.02,
+        return_pct: 0.15,
+        target_coin_pct: 50,
+        band_pct: 5,
+        rebalance_count: 1,
+        last_rebalance: '2026-12-01',
+        in_band: true,
+        held_coins: ['BTC', 'ETH', 'XRP', 'SOL']
       }
     };
     state.runs = DEMO_RUNS.map(function (r, i) {
@@ -709,6 +759,7 @@
     renderTrend();
     renderBithumb();
     renderPaper();
+    renderBand();
     renderHoldings();
     renderOrders();
     renderRules();
@@ -1067,6 +1118,22 @@
       blocks.push(scoreMissingHtml('🤖 코인 모의투자', '아직 코인 모의투자 기록을 받지 못했습니다'));
     }
 
+    var band = (state.bithumb && state.bithumb.crypto_band) ? state.bithumb.crypto_band : null;
+    if (band) {
+      var bs = summarizeBand(band);
+      blocks.push(scoreBlockHtml({
+        cls: 'score-band',
+        name: '📉 5호 포켓 · 코인 밴드',
+        tag: '가상 1,000만 원',
+        tagCls: 'pill-info',
+        total: bs.total,
+        profit: bs.profit,
+        pct: bs.pct,
+        baseLabel: '가상 원금 ' + fmtWon(bs.base) + ' 대비',
+        line: bs.line
+      }));
+    }
+
     if (state.trend) {
       var ts = summarizeTrend(state.trend);
       blocks.push(scoreBlockHtml({
@@ -1230,6 +1297,7 @@
 
   // ── 3-2) 4호 포켓 · 책 공식 추세추종 (모의) ────────────────────────
   function marketName(market) { return market === 'US' ? '미국' : '한국'; }
+  function marketShort(market) { return market === 'US' ? '미' : '한'; }
 
   /** 4호 포켓 요약값 */
   function summarizeTrend(t) {
@@ -1285,7 +1353,6 @@
     card.hidden = false;
     var s = summarizeTrend(t);
     var tone = toneOf(s.profit);
-
     setText('trend-updated', (t.updated_at ? String(t.updated_at) : '-') + (t.live ? ' · 실시간' : ''));
     setText('trend-total', fmtWon(s.total));
     var pnl = $('trend-pnl');
@@ -1298,6 +1365,31 @@
     setText('trend-cashpct', fmtPct(s.cashPct));
     setText('trend-cash', fmtWon(s.cash));
     setText('trend-held', s.positions.length + '종목');
+
+    // 총위험(heat) · 지수 200일선 — 2026-12-01 새 규칙
+    var heat = t.heat || {};
+    var heatM = heat.by_market || {};
+    var heatParts = ['US', 'KR'].map(function (m) {
+      var h = heatM[m];
+      return h ? marketShort(m) + ' ' + fmtPct(toNumber(h.current_pct), 1) + '/' + fmtPct(toNumber(h.cap_pct), 1) : marketShort(m) + ' -';
+    });
+    setText('trend-heat', heatParts.join(' · '));
+    var heatEl = $('trend-heat');
+    if (heatEl) {
+      heatEl.title = '포켓 원금 대비 지금 잃을 수 있는 금액 비율(추적손절까지). 앞 숫자=현재, 뒤 숫자=상한' +
+        (heat.total_pct != null ? ' · 합계 ' + fmtPct(toNumber(heat.total_pct), 1) : '');
+    }
+    var idxf = t.index_filter || {};
+    var idxParts = ['US', 'KR'].map(function (m) {
+      var g = idxf[m] || {};
+      if (g.checked === false || g.risk_on == null) return marketShort(m) + ' 확인 전';
+      return marketShort(m) + (g.risk_on === false ? ' 신규금지' : ' 정상');
+    });
+    setText('trend-index', idxParts.join(' · '));
+    var idxEl = $('trend-index');
+    if (idxEl) {
+      idxEl.title = '그 시장 지수가 200일선 아래면 새로 사지 않습니다';
+    }
 
     // 미국 70 · 한국 30 두 주머니
     var pockets = Array.isArray(t.pockets) ? t.pockets : [];
@@ -1375,7 +1467,7 @@
     var uni = t.universe || {};
     setText('trend-rules', '종목 풀: 미국 ' + toNumber(uni.US).toLocaleString('ko-KR') + '종목(S&P500) + 한국 ' +
       toNumber(uni.KR).toLocaleString('ko-KR') + '종목(KOSPI 시총상위)' +
-      ' · 미국 700만 원(최대 4종목) : 한국 300만 원(최대 2종목)' +
+      ' · 미국 700만 원(최대 5칸) : 한국 300만 원(최대 4칸)' +
       ' · 매일 평일 09:10 KST 자동 점검 · 실제 주문 없음(모의)' +
       (t.fx_usdkrw ? ' · 환율 ' + toNumber(t.fx_usdkrw).toLocaleString('ko-KR') + '원/$' : ''));
   }
@@ -1471,6 +1563,41 @@
       '</div>' +
       '<div class="paper-line">' + escapeHtml(ps.line) + '</div>' +
       '<div class="paper-line">규칙: ' + escapeHtml(paper.strategy || '20일선 추세추종') + '</div>';
+  }
+
+  // ── 5-2) 5호 포켓 · 코인 50:50 밴드 (병렬 모의) ────────────────────────
+  function renderBand() {
+    var card = $('card-band');
+    var box = $('band-box');
+    if (!card || !box) return;
+    var band = (state.bithumb && state.bithumb.crypto_band) ? state.bithumb.crypto_band : null;
+    if (!band) {
+      card.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    card.hidden = false;
+    var s = summarizeBand(band);
+    setText('band-updated', band.updated_at || '-');
+    var barPct = Math.max(0, Math.min(100, s.coinPct));
+    box.innerHTML =
+      '<div class="paper-total">' +
+        '<span class="paper-label">총 평가금액 (가상)</span>' +
+        '<span class="paper-value">' + escapeHtml(fmtWon(s.total)) + '</span>' +
+      '</div>' +
+      '<div class="paper-pnl ' + toneOf(s.profit) + '">' + toneArrow(s.profit) + escapeHtml(fmtSignedWon(s.profit)) +
+        ' <b>(' + escapeHtml(fmtSignedPct(s.pct, 2)) + ')</b>' +
+        '<span class="pnl-base">가상 원금 ' + escapeHtml(fmtWon(s.base)) + ' 대비</span>' +
+      '</div>' +
+      '<div class="band-bar" title="코인 비중"><span style="width:' + barPct.toFixed(1) + '%"></span></div>' +
+      '<div class="paper-line"><b>코인 ' + escapeHtml(fmtPct(s.coinPct, 1)) + '</b> : 현금 ' + escapeHtml(fmtPct(100 - s.coinPct, 1)) +
+        ' · 목표 ' + escapeHtml(String(s.target)) + ':' + escapeHtml(String(100 - s.target)) +
+        ' · 밴드 ' + escapeHtml(s.low + '~' + s.high + '%') + ' ' +
+        (s.inBand ? '<span class="pill pill-soft">밴드 안</span>' : '<span class="pill pill-warn">밴드 이탈</span>') + '</div>' +
+      '<div class="paper-line">보유: ' + escapeHtml(s.held.length ? s.held.join(' · ') : '현금 대기') +
+        ' · 리밸런싱 ' + escapeHtml(String(s.rebal)) + '회' +
+        (band.last_rebalance ? ' · 마지막 ' + escapeHtml(shortDate(band.last_rebalance)) : '') + '</div>' +
+      '<div class="paper-line">규칙: ' + escapeHtml(band.strategy || '코인 50:50 밴드') + '</div>';
   }
 
   function renderOrders() {
@@ -1727,6 +1854,7 @@
     renderTrend();
     renderBithumb();
     renderPaper();
+    renderBand();
     renderHoldings();
     renderOrders();
     renderRules();
@@ -2010,6 +2138,8 @@
     summarizePaper: summarizePaper,
     summarizeBithumb: summarizeBithumb,
     summarizeTrend: summarizeTrend,
+    summarizeBand: summarizeBand,
+    marketShort: marketShort,
     trendPositionHtml: trendPositionHtml,
     marketName: marketName,
     pocketLabel: pocketLabel,

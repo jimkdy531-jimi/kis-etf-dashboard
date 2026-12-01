@@ -763,3 +763,18 @@ a { color: var(--primary); }
   .trend-total-value { font-size: 32px; }
   .trend-pockets { grid-template-columns: 1fr; }
 }
+
+/* =========================================================================
+   5호 포켓 · 코인 50:50 밴드 (모의) — 2026-12-01
+   ========================================================================= */
+.score.score-band { border-left-color: #0891b2; }
+.band-card { border-top: 4px solid #0891b2; }
+.band-bar {
+  height: 12px; border-radius: 999px; background: #e9eef7; overflow: hidden;
+  border: 1px solid var(--line);
+}
+.band-bar span { display: block; height: 100%; background: #0891b2; }
+.trend-strip-2 { grid-template-columns: 1fr 1fr; margin-top: 8px; }
+@media (max-width: 430px) {
+  .trend-strip-2 .trend-cell b { font-size: 15px; }
+}

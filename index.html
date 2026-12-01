@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body class="is-locked">
 
@@ -137,6 +137,10 @@
       <div class="trend-cell"><span>현금</span><b id="trend-cash">-</b></div>
       <div class="trend-cell"><span>보유</span><b id="trend-held">-</b></div>
     </div>
+    <div class="trend-strip trend-strip-2">
+      <div class="trend-cell"><span>총위험(heat)</span><b id="trend-heat">-</b></div>
+      <div class="trend-cell"><span>지수 200일선</span><b id="trend-index">-</b></div>
+    </div>
     <div id="trend-pockets" class="trend-pockets"></div>
 
     <h3 class="fold-title">📦 들고 있는 종목</h3>
@@ -159,8 +163,10 @@
     <details class="fold">
       <summary>📌 이 포켓의 규칙 <span class="fold-hint">살 때·팔 때·비용</span></summary>
       <div class="fold-body">
-        <p class="trend-rule"><b>살 때</b> 종가가 150일선 위 + 150일선이 20거래일 전보다 높음 + 20일 신고가 + 거래량이 20일 평균의 1.2배 이상 → 상대강도(60일) 높은 순서로 미국 최대 4종목·한국 최대 2종목</p>
+        <p class="trend-rule"><b>살 때</b> 종가가 150일선 위 + 150일선이 20거래일 전보다 높음 + 20일 신고가 + 거래량이 20일 평균의 1.2배 이상 → 상대강도(60일) 높은 순서로 미국 최대 5칸·한국 최대 4칸</p>
         <p class="trend-rule"><b>팔 때</b> 산 뒤 고점 대비 -10%(추적 손절) 또는 150일선 아래로 내려가면 → 다음 장 시가에 전량 매도</p>
+        <p class="trend-rule"><b>지수 필터</b> 그 시장 지수(미국 SPY·한국 KODEX 200)가 200일선 아래면 <b>신규 매수 금지</b>, 기존 보유는 추적손절만</p>
+        <p class="trend-rule"><b>총위험(heat) 상한</b> 칸당 위험 1.7~1.75%(칸 비중 17%×손절 10%) · 미국 5칸 8.5%, 한국 4칸 7.0%를 넘기면 새로 사지 않음</p>
         <p class="trend-rule"><b>체결</b> 신호는 확정된 종가로 계산하고 다음 거래일 시가에 체결 · 비용은 한국 왕복 0.25%·미국 왕복 0.10% 반영</p>
         <p id="trend-rules" class="chart-note">-</p>
       </div>
@@ -197,12 +203,32 @@
   <section id="card-paper" class="card data-card" hidden>
     <div class="card-head">
       <h2 class="card-title">🤖 코인 모의투자
-        <span class="title-sub">가상 1,000만 원</span>
+        <span class="title-sub">가상 1,000만 원 · 20일선</span>
       </h2>
       <span id="paper-updated" class="stamp">-</span>
     </div>
     <div id="paper-box" class="paper-box"></div>
     <p class="hint">실제 돈이 아닙니다. 서울 서버가 매일 09:05에 20일선 추세 규칙으로만 기록합니다.</p>
+  </section>
+
+  <!-- ───────────── 5-2. 5호 포켓 · 코인 50:50 밴드 (병렬 모의) ───────────── -->
+  <section id="card-band" class="card data-card band-card" hidden>
+    <div class="card-head">
+      <h2 class="card-title">📉 5호 포켓 · 코인 50:50 밴드
+        <span class="title-sub">가상 1,000만 원 · 병렬 비교</span>
+      </h2>
+      <span id="band-updated" class="stamp">-</span>
+    </div>
+    <div id="band-box" class="paper-box"></div>
+    <details class="fold">
+      <summary>규칙 자세히</summary>
+      <p class="chart-note">
+        코인 50% : 현금 50%를 목표로 두고 <b>전체 코인 비중이 45% 이하나 55% 이상으로 벗어날 때만</b> 50:50으로 되돌립니다(개별 코인 밴드는 쓰지 않음).
+        대상은 BTC·ETH·XRP·SOL 동일가중, 편도 수수료·슬리피지 0.15% 가정, 현금 이자 0%입니다.
+        기존 20일선 봇(🤖 코인 모의투자)은 그대로 두고 어느 쪽이 나은지 나란히 비교합니다. 실제 주문은 없습니다.
+      </p>
+    </details>
+    <p class="hint">서울 서버가 매일 09:06에 밴드 규칙으로만 기록합니다. 실제 돈이 아닙니다.</p>
   </section>
 
   <!-- ───────────────── 6. 오늘 나간 주문 ───────────────── -->
@@ -293,6 +319,6 @@
 <div id="toast" class="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
-<script src="app.js?v=15" defer></script>
+<script src="app.js?v=16" defer></script>
 </body>
 </html>

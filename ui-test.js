@@ -112,6 +112,17 @@
   var paper = K.summarizePaper({ initial_capital: 10000000, total_eval: 10000000, cash: 10000000, held_coins: [] });
   eq(paper.profit, 0, 'summarizePaper 손익');
   has(paper.line, '전액 현금', 'summarizePaper 안내문');
+  var band = K.summarizeBand({ initial_capital: 10000000, total_eval: 10015000, coin_pct: 50.02, target_coin_pct: 50, band_pct: 5, rebalance_count: 1, in_band: true, held_coins: ['BTC'] });
+  eq(band.profit, 15000, 'summarizeBand 손익');
+  eq(band.low, 45, 'summarizeBand 밴드 아래');
+  eq(band.high, 55, 'summarizeBand 밴드 위');
+  has(band.line, '밴드(45~55%) 안', 'summarizeBand 밴드 안내');
+  has(band.line, '리밸런싱 1회', 'summarizeBand 리밸런싱 횟수');
+  var bandOut = K.summarizeBand({ initial_capital: 10000000, total_eval: 10000000, coin_pct: 60, in_band: false, held_coins: [] });
+  has(bandOut.line, '밴드 이탈', 'summarizeBand 이탈 표시');
+  has(bandOut.line, '현금 대기', 'summarizeBand 현금 대기');
+  eq(K.marketShort('US'), '미', 'marketShort US');
+  eq(K.marketShort('KR'), '한', 'marketShort KR');
   var sb = K.summarizeBithumb({ total_eval: 9000000, krw: 1000, coins: [{ qty: 10, avg: 100, price: 120, eval: 1200 }] });
   eq(sb.profit, 200, 'summarizeBithumb 손익');
   eq(K.killSwitchValue({ KIS_KILL_SWITCH: 'true' }, true), 'true', 'killSwitchValue');
