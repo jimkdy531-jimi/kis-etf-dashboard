@@ -648,8 +648,8 @@
     fx_usdkrw: 1333.9,
     as_of: { US: '2026-11-28', KR: '2026-11-28' },
     pockets: [
-      { id: 'us', name: '미국 70%', market: 'US', capital_krw: 7000000, cash_krw: 5000000, eval_krw: 5087200, profit_krw: 87200, return_pct: 1.25, cash_pct: 98.3, positions_count: 1, max_pos: 4 },
-      { id: 'kr', name: '한국 30%', market: 'KR', capital_krw: 3000000, cash_krw: 1500000, eval_krw: 2977100, profit_krw: -22900, return_pct: -0.76, cash_pct: 50.4, positions_count: 1, max_pos: 2 }
+      { id: 'us', name: '미국 70%', market: 'US', capital_krw: 7000000, cash_krw: 5000000, eval_krw: 5087200, profit_krw: 87200, return_pct: 1.25, cash_pct: 98.3, positions_count: 1, max_pos: 5 },
+      { id: 'kr', name: '한국 30%', market: 'KR', capital_krw: 3000000, cash_krw: 1500000, eval_krw: 2977100, profit_krw: -22900, return_pct: -0.76, cash_pct: 50.4, positions_count: 1, max_pos: 4 }
     ],
     positions: [
       { pocket: 'us', market: 'US', code: 'VRSN', name: 'VRSN', qty: 4, entry_date: '2026-11-30', entry_px: 320.2, entry_px_krw: 427000, price: 336.5, price_krw: 448800, eval_krw: 1795200, cost_krw: 1710800, profit_krw: 84400, profit_pct: 4.93, trail_stop_px: 302.9, trail_stop_krw: 404000, peak_px: 336.5, fx: 1333.9 },
